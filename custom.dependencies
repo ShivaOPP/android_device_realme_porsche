@@ -1,11 +1,13 @@
 [
   {
     "repository": "PixelOS-Devices/android_device_oneplus_sm8350-common",
-    "target_path": "device/oneplus/sm8350-common"
+    "target_path": "device/oneplus/sm8350-common",
+    "branch": "sixteen-qpr2-lunaris"
   },
   {
     "remote": "gitlab",
     "repository": "NoPrincessHere/proprietary_vendor_realme_porsche",
-    "target_path": "vendor/realme/porsche"
+    "target_path": "vendor/realme/porsche",
+    "branch": "sixteen-qpr2-lunaris"
   }
 ]
