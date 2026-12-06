@@ -126,4 +126,10 @@ PY
         https://github.com/ShivaOPP/android_hardware_qcom_display.git \
         lineage-23.2-caf-sm8350 \
         402e8d67143ba94aaab85f2cd13fdc7660ef4666 || return
+
+    cherry_pick_repo_patches \
+        packages/apps/Matlog \
+        https://github.com/ShivaOPP/packages_apps_Matlog.git \
+        16.2 \
+        5056e43e286e653006b6775e0afc8a9a0ea70349 || return
 )
