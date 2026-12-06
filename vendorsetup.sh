@@ -90,21 +90,27 @@ PY
     done
 
     local framework=frameworks/base
-    local patch=2d6c936ffa27614fbb5fcfe3d0906e17d2f5ba09
+    local -a patches=(
+        2d6c936ffa27614fbb5fcfe3d0906e17d2f5ba09
+        f33261365ecc87a63c1bd7638e12e613e678f7ce
+    )
     if [[ "$(git -C "$framework" rev-parse --show-toplevel 2>/dev/null)" != "$root/$framework" ||
           -n "$(git -C "$framework" status --porcelain)" ]]; then
         printf 'Expected a clean Git checkout at %s.\n' "$framework" >&2
         return 1
     fi
     git -C "$framework" fetch --no-tags https://github.com/ShivaOPP/frameworks_base.git refs/heads/lunaris-16 || return
-    if git -C "$framework" merge-base --is-ancestor "$patch" HEAD ||
-       git -C "$framework" diff "$patch^" "$patch" | git -C "$framework" apply --reverse --check 2>/dev/null; then
-        printf 'The Porsche framework patch is already applied.\n'
-    else
-        git -C "$framework" merge-base --is-ancestor "$patch" FETCH_HEAD || return
-        if ! git -C "$framework" cherry-pick -x "$patch"; then
-            git -C "$framework" cherry-pick --abort
-            return 1
+    local patch
+    for patch in "${patches[@]}"; do
+        if git -C "$framework" merge-base --is-ancestor "$patch" HEAD ||
+           git -C "$framework" diff "$patch^" "$patch" | git -C "$framework" apply --reverse --check 2>/dev/null; then
+            printf 'The Porsche framework patch %s is already applied.\n' "$patch"
+        else
+            git -C "$framework" merge-base --is-ancestor "$patch" FETCH_HEAD || return
+            if ! git -C "$framework" cherry-pick -x "$patch"; then
+                git -C "$framework" cherry-pick --abort
+                return 1
+            fi
         fi
-    fi
+    done
 )
