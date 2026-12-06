@@ -89,28 +89,41 @@ PY
         done <<< "$dependencies"
     done
 
-    local framework=frameworks/base
-    local -a patches=(
-        2d6c936ffa27614fbb5fcfe3d0906e17d2f5ba09
-        f33261365ecc87a63c1bd7638e12e613e678f7ce
-    )
-    if [[ "$(git -C "$framework" rev-parse --show-toplevel 2>/dev/null)" != "$root/$framework" ||
-          -n "$(git -C "$framework" status --porcelain)" ]]; then
-        printf 'Expected a clean Git checkout at %s.\n' "$framework" >&2
-        return 1
-    fi
-    git -C "$framework" fetch --no-tags https://github.com/ShivaOPP/frameworks_base.git refs/heads/lunaris-16 || return
-    local patch
-    for patch in "${patches[@]}"; do
-        if git -C "$framework" merge-base --is-ancestor "$patch" HEAD ||
-           git -C "$framework" diff "$patch^" "$patch" | git -C "$framework" apply --reverse --check 2>/dev/null; then
-            printf 'The Porsche framework patch %s is already applied.\n' "$patch"
-        else
-            git -C "$framework" merge-base --is-ancestor "$patch" FETCH_HEAD || return
-            if ! git -C "$framework" cherry-pick -x "$patch"; then
-                git -C "$framework" cherry-pick --abort
-                return 1
-            fi
+    cherry_pick_repo_patches() {
+        local repo_path="$1" url="$2" branch="$3"
+        shift 3
+        local checkout="$root/$repo_path"
+        if [[ "$(git -C "$checkout" rev-parse --show-toplevel 2>/dev/null)" != "$checkout" ||
+              -n "$(git -C "$checkout" status --porcelain)" ]]; then
+            printf 'Expected a clean Git checkout at %s.\n' "$repo_path" >&2
+            return 1
         fi
-    done
+        git -C "$checkout" fetch --no-tags "$url" "refs/heads/$branch" || return
+        local patch
+        for patch in "$@"; do
+            if git -C "$checkout" merge-base --is-ancestor "$patch" HEAD ||
+               git -C "$checkout" diff "$patch^" "$patch" | git -C "$checkout" apply --reverse --check 2>/dev/null; then
+                printf 'The Porsche patch %s for %s is already applied.\n' "$patch" "$repo_path"
+            else
+                git -C "$checkout" merge-base --is-ancestor "$patch" FETCH_HEAD || return
+                if ! git -C "$checkout" cherry-pick -x "$patch"; then
+                    git -C "$checkout" cherry-pick --abort
+                    return 1
+                fi
+            fi
+        done
+    }
+
+    cherry_pick_repo_patches \
+        frameworks/base \
+        https://github.com/ShivaOPP/frameworks_base.git \
+        lunaris-16 \
+        2d6c936ffa27614fbb5fcfe3d0906e17d2f5ba09 \
+        f33261365ecc87a63c1bd7638e12e613e678f7ce || return
+
+    cherry_pick_repo_patches \
+        hardware/qcom-caf/sm8350/display \
+        https://github.com/ShivaOPP/android_hardware_qcom_display.git \
+        lineage-23.2-caf-sm8350 \
+        402e8d67143ba94aaab85f2cd13fdc7660ef4666 || return
 )
