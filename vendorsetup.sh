@@ -118,8 +118,8 @@ PY
         frameworks/base \
         https://github.com/ShivaOPP/frameworks_base.git \
         lunaris-16 \
-        a714c034f654eabd70771e102fe44722545dacda \
-        e52bc1bee031f95b179c5116b10d25d9ec06c338 || return
+        656f2093e3ed6dfb5461e7713350514d59e66d5b \
+        42ab9282852750e3fc8ed09384e8ae9f6af732fb || return
 
     cherry_pick_repo_patches \
         hardware/qcom-caf/sm8350/display \
