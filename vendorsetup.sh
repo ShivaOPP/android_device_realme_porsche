@@ -132,4 +132,6 @@ PY
         https://github.com/ShivaOPP/packages_apps_Matlog.git \
         16.2 \
         5056e43e286e653006b6775e0afc8a9a0ea70349 || return
+
+    checkout_porsche_project packages/apps/GameBar https://github.com/kenway214/packages_apps_GameBar.git lineage-23.2 || return
 )
